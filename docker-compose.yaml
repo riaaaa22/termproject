@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: backend
+    ports:
+      - "30001:5000"  # match Kubernetes NodePort
+    networks:
+      - student-network
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "30000:80"    # match Kubernetes NodePort
+    depends_on:
+      - backend
+    networks:
+      - student-network
+
+networks:
+  student-network:
+    driver: bridge

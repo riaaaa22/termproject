@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Data</title>
+</head>
+<body>
+    <h1>Student Data</h1>
+    <form id="studentForm">
+        Name: <input type="text" id="name" required><br><br>
+        ID No: <input type="text" id="idno" required><br><br>
+        <button type="submit">Add Student</button>
+    </form>
+
+    <h2>All Students</h2>
+    <button onclick="fetchStudents()">Get Students</button>
+    <ul id="studentList"></ul>
+    
+    <script>
+        const backendUrl = "http://localhost:30001"; // NodePort for backend
+
+        document.getElementById("studentForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const name = document.getElementById("name").value;
+            const idno = document.getElementById("idno").value;
+            await fetch(`${backendUrl}/add`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name, idno })
+            });
+            fetchStudents();
+        });
+
+        async function fetchStudents() {
+            const res = await fetch(`${backendUrl}/students`);
+            const data = await res.json();
+            const list = document.getElementById("studentList");
+            list.innerHTML = "";
+            data.forEach(s => {
+                const li = document.createElement("li");
+                li.textContent = `${s.name} - ${s.idno}`;
+                list.appendChild(li);
+            });
+        }
+    </script>
+</body>
+</html>
